@@ -33,14 +33,6 @@ This is a highly imbalanced problem - customers add very few products per month 
 │   ├── predict_nn_temporal_ensemble.py        # Generate NN temporal ensemble predictions
 │   ├── train_nn_baseline.py                   # Neural network baseline (no lag/flank/temporal)
 │   └── predict_nn_baseline.py                 # Generate NN baseline predictions
-├── zip/
-│   ├── train_xgboost.py                       # Enhanced XGBoost (5 windows, 6 month pairs)
-│   ├── predict_xgboost.py                     # Enhanced XGBoost predictions
-│   ├── train_xgboost_baseline.py              # XGBoost baseline for comparison
-│   ├── predict_xgboost_baseline.py            # XGBoost baseline predictions
-│   ├── train_nn.py                            # Enhanced NN (5 windows, 6 month pairs)
-│   ├── predict_nn.py                          # Enhanced NN predictions
-│   └── requirements.txt                       # Dependencies for enhanced models
 ├── pkl/
 │   ├── models_xgboost_temporal_ensemble.pkl   # XGBoost temporal ensemble models
 │   ├── models_xgboost_baseline.pkl            # XGBoost baseline models
