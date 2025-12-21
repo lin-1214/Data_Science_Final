@@ -95,20 +95,6 @@ def prepare_features(df):
     # Flank features
     df = create_flank_features(df)
 
-    # HOUSEHOLD FEATURES (from 2nd place solution)
-    # People with same income (renta) likely from same household
-    # About 30% of users have non-unique renta
-    if 'renta' in df.columns:
-        renta_counts = df.groupby('renta').size()
-        df['household_size'] = df['renta'].map(renta_counts)
-        df['is_household'] = (df['household_size'] > 1).astype(int)
-        # Normalize household size (cap at 10 to avoid outliers)
-        df['household_size_norm'] = df['household_size'].clip(1, 10) / 10
-    else:
-        df['household_size'] = 1
-        df['is_household'] = 0
-        df['household_size_norm'] = 0.1
-
     return df
 
 print("\n[1/4] Loading training data...")
@@ -204,11 +190,6 @@ for window_idx, window in enumerate(temporal_windows):
         if feat in train_data.columns:
             feature_cols.append(feat)
 
-    # Add household features
-    for feat in ['household_size', 'is_household', 'household_size_norm']:
-        if feat in train_data.columns:
-            feature_cols.append(feat)
-
     print(f"   Total features: {len(feature_cols)}")
 
     # Train models for each product
@@ -237,19 +218,10 @@ for window_idx, window in enumerate(temporal_windows):
 
         scale_pos_weight = (len(y_train) - y_train.sum()) / y_train.sum()
 
-        # ADAPTIVE MAX_DEPTH (from 2nd place solution)
-        # More positives → deeper trees (can learn more complex patterns)
-        if n_pos > 10000:
-            max_depth = 7
-        elif n_pos > 1000:
-            max_depth = 6
-        else:
-            max_depth = 5
-
         params = {
             'objective': 'binary:logistic',
             'eval_metric': 'logloss',
-            'max_depth': max_depth,
+            'max_depth': 5,
             'eta': 0.1,
             'subsample': 0.8,
             'colsample_bytree': 0.8,
@@ -257,8 +229,6 @@ for window_idx, window in enumerate(temporal_windows):
             'tree_method': 'hist',
             'seed': 42
         }
-
-        print(f"      Using max_depth={max_depth} (based on {n_pos} positives)")
 
         dtrain = xgb.DMatrix(X_train, label=y_train)
         dval = xgb.DMatrix(X_val, label=y_val)

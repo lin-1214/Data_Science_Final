@@ -123,17 +123,6 @@ if lag3_products:
 
 test_merged = create_flank_features(test_merged)
 
-# HOUSEHOLD FEATURES (must match training!)
-if 'renta' in test_merged.columns:
-    renta_counts = test_merged.groupby('renta').size()
-    test_merged['household_size'] = test_merged['renta'].map(renta_counts)
-    test_merged['is_household'] = (test_merged['household_size'] > 1).astype(int)
-    test_merged['household_size_norm'] = test_merged['household_size'].clip(1, 10) / 10
-else:
-    test_merged['household_size'] = 1
-    test_merged['is_household'] = 0
-    test_merged['household_size_norm'] = 0.1
-
 print("\n[3/4] Generating ensemble predictions...")
 
 # Collect all products that appear in any temporal model
