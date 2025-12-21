@@ -1,5 +1,5 @@
 # Data files
-
+santander-product-recommendation/*.csv
 *.zip
 
 # Model files
